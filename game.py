@@ -1,4 +1,5 @@
 import pygame
+import random
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
@@ -7,6 +8,10 @@ clock = pygame.time.Clock()
 
 player = pygame.Rect(375, 275, 50, 50)
 speed = 5
+target = None
+state = "waiting"
+wait_until = pygame.time.get_ticks() + random.randint(2000, 5000)
+target_time = 0
 running = True
 while running:
     for event in pygame.event.get():
@@ -29,8 +34,22 @@ while running:
          player.top = 0
     if player.bottom > 600:
          player.bottom = 600
+    now = pygame.time.get_ticks()
+    if state == "waiting" and now >= wait_until:
+         target = pygame.Rect(random.randint(0, 750), random.randint(0, 550), 50, 50)
+         while target.colliderect(player):
+            target.x = random.randint(0, 750)
+            target.y = random.randint(0, 550)
+         target_time = now
+         state = "active"
+    if state == "active" and player.colliderect(target):
+        total_ms = now - target_time
+        print(f"Reached the target in {total_ms} ms")
+        state = "done"
     screen.fill((255, 255, 255))
     pygame.draw.rect(screen, (17, 17, 17), player)
+    if state == "active":
+         pygame.draw.rect(screen, (0, 102, 204), target)
     pygame.display.flip()
     clock.tick(60)
 
