@@ -13,6 +13,9 @@ def save_attempt(phase, outcome, total_ms):
             f.write("timestamp,phase,outcome,total_ms\n")
         f.write(f"{timestamp},{phase},{outcome},{total_ms}\n")
 
+def seconds_text(ms):
+    return f"{round(ms / 1000, 1)} seconds"
+
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Reach the Target")
@@ -95,7 +98,6 @@ while running:
         if baseline is not None:
             game_timeouts += 1
 
-
     screen.fill((255, 255, 255))
     if state == "active":
         pygame.draw.rect(screen, (0, 102, 204), target)
@@ -106,9 +108,10 @@ while running:
         title = font.render("Reach the Target", True, (17, 17, 17))
         screen.blit(title, title.get_rect(center=(400, 150)))
         lines = [
-            "Move the square to the target with the arrow keys.",
-            "Wait for the target to appear. Don't move early.",
-            "You have 10 seconds per round.",
+            "Use the arrow keys to move the square.",
+            "The target appears after a short wait.",
+            "Reach it within 10 seconds.",
+            "The first 3 rounds are warm-ups.",
         ]
         y = 250
         for line in lines:
@@ -117,21 +120,25 @@ while running:
             y += 40
         hint = small_font.render("Press SPACE to start", True, (17, 17, 17))
         screen.blit(hint, hint.get_rect(center=(400, 450)))
+        note = small_font.render("This is a practice tool, not a medical test.", True, (85, 85, 85))
+        screen.blit(note, note.get_rect(center=(400, 540)))
     if state == "waiting":
         text = font.render("Get ready...", True, (85, 85, 85))
         screen.blit(text, text.get_rect(center=(400, 80)))
+        hint = small_font.render("Wait for the target to appear. Don't move yet.", True, (85, 85, 85))
+        screen.blit(hint, hint.get_rect(center=(400, 130)))
     if state == "done":
-        text = font.render(f"{total_ms} ms", True, (46, 125, 50))
+        text = font.render(seconds_text(total_ms), True, (46, 125, 50))
         screen.blit(text, text.get_rect(center=(400, 80)))
         hint = small_font.render("Press SPACE to continue", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
         if baseline is not None:
             diff = total_ms - baseline
             if diff <= 0:
-                msg = f"{abs(diff)} ms faster than your baseline"
+                msg = f"{seconds_text(abs(diff))} faster than your baseline"
                 msg_color = (46, 125, 50)
             else:
-                msg = f"{diff} ms slower than your baseline"
+                msg = f"{seconds_text(diff)} slower than your baseline"
                 msg_color = (85, 85, 85)
             compare = small_font.render(msg, True, msg_color)
             screen.blit(compare, compare.get_rect(center=(400, 170)))
@@ -146,14 +153,14 @@ while running:
         hint = small_font.render("Wait for the target. Press SPACE to retry.", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
     if state == "baseline":
-        text = font.render(f"Baseline: {baseline} ms", True, (17, 17, 17))
+        text = font.render(f"Baseline: {seconds_text(baseline)}", True, (17, 17, 17))
         screen.blit(text, text.get_rect(center=(400, 80)))
         hint = small_font.render("Warm-up done. Press SPACE to start.", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
     if state == "summary":
-        text = font.render(f"Median: {statistics.median(game_times)} ms", True, (17, 17, 17))
+        text = font.render(f"Median: {seconds_text(statistics.median(game_times))}", True, (17, 17, 17))
         screen.blit(text, text.get_rect(center=(400, 80)))
-        hint = small_font.render(f"Your baseline: {baseline} ms. Close the window to finish.", True, (85, 85, 85))
+        hint = small_font.render(f"Your baseline: {seconds_text(baseline)}. Close the window to finish.", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
         rate = round(5 / (5 + game_timeouts) * 100)
         rate_text = small_font.render(f"Success rate: {rate}%", True, (85, 85, 85))
