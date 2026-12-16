@@ -18,6 +18,7 @@ target_time = 0
 total_ms = 0
 warmup_times = []
 baseline = None
+game_times = []
 
 running = True
 while running:
@@ -69,6 +70,10 @@ while running:
             if len(warmup_times) == 3:
                 baseline = statistics.median(warmup_times)
                 state = "baseline"
+        else:
+            game_times.append(total_ms)
+            if len(game_times) == 5:
+                state = "summary"
 
     if state == "active" and now - target_time > 10000:
         state = "timeout"
@@ -86,6 +91,16 @@ while running:
         screen.blit(text, text.get_rect(center=(400, 80)))
         hint = small_font.render("Press SPACE to continue", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
+        if baseline is not None:
+            diff = total_ms - baseline
+            if diff <= 0:
+                msg = f"{abs(diff)} ms faster than your baseline"
+                msg_color = (46, 125, 50)
+            else:
+                msg = f"{diff} ms slower than your baseline"
+                msg_color = (85, 85, 85)
+            compare = small_font.render(msg, True, msg_color)
+            screen.blit(compare, compare.get_rect(center=(400, 170)))
     if state == "timeout":
         text = font.render("Time's up. Try again.", True, (180, 69, 9))
         screen.blit(text, text.get_rect(center=(400, 80)))
@@ -101,8 +116,18 @@ while running:
         screen.blit(text, text.get_rect(center=(400, 80)))
         hint = small_font.render("Warm-up done. Press SPACE to start.", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
-    if baseline is None and state in ("waiting", "active"):
-        label = small_font.render(f"Warm-up {len(warmup_times) + 1}/3", True, (85, 85, 85))
+    if state == "summary":
+        text = font.render(f"Median: {statistics.median(game_times)} ms", True, (17, 17, 17))
+        screen.blit(text, text.get_rect(center=(400, 80)))
+        hint = small_font.render(f"Your baseline: {baseline} ms. Close the window to finish.", True, (85, 85, 85))
+        screen.blit(hint, hint.get_rect(center=(400, 130)))
+
+    if state in ("waiting", "active"):
+        if baseline is None:
+            label_text = f"Warm-up {len(warmup_times) + 1}/3"
+        else:
+            label_text = f"Round {len(game_times) + 1}/5"
+        label = small_font.render(label_text, True, (85, 85, 85))
         screen.blit(label, (20, 20))
 
     pygame.display.flip()
