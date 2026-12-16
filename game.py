@@ -42,10 +42,15 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and state in ("done", "timeout", "too_early", "baseline", "start"):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and state in ("done", "timeout", "too_early", "baseline", "start", "confirm"):
             state = "waiting"
             wait_until = pygame.time.get_ticks() + random.randint(2000, 5000)
             player.center = (400, 300)
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and state in ("waiting", "active"):
+            state = "confirm"
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_q and state == "confirm":
+            running = False
+
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_LEFT]:
@@ -105,7 +110,7 @@ while running:
     screen.fill((255, 255, 255))
     if state == "active":
         pygame.draw.rect(screen, (0, 102, 204), target)
-    if state not in ("start", "baseline", "summary"):
+    if state not in ("start", "baseline", "summary", "confirm"):
         pygame.draw.rect(screen, (17, 17, 17), player)
 
     if state == "start":
@@ -179,6 +184,13 @@ while running:
         hint = small_font.render("Press SPACE to begin", True, (17, 17, 17))
         screen.blit(hint, hint.get_rect(center=(400, 450)))
         
+    if state == "confirm":
+        text = font.render("Quit the game?", True, (17, 17, 17))
+        screen.blit(text, text.get_rect(center=(400, 200)))
+        note = small_font.render("Your progress in this round will be lost.", True, (85, 85, 85))
+        screen.blit(note, note.get_rect(center=(400, 250)))
+        hint = small_font.render("Press SPACE to keep playing, or Q to quit.", True, (17, 17, 17))
+        screen.blit(hint, hint.get_rect(center=(400, 320)))
     if state == "summary":
         successes = []
         for result in round_results:
@@ -202,6 +214,8 @@ while running:
             label_text = f"Round {len(round_results) + 1}/5"
         label = small_font.render(label_text, True, (85, 85, 85))
         screen.blit(label, (20, 20))
+        esc_hint = small_font.render("Esc: Quit", True, (85, 85, 85))
+        screen.blit(esc_hint, esc_hint.get_rect(topright=(780, 20)))
 
     pygame.display.flip()
     clock.tick(60)
