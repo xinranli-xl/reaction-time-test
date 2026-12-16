@@ -1,6 +1,17 @@
 import pygame
 import random
 import statistics
+import os
+from datetime import datetime
+
+def save_attempt(phase, outcome, total_ms):
+    filename = "game_results.csv"
+    file_exists = os.path.exists(filename)
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(filename, "a") as f:
+        if not file_exists:
+            f.write("timestamp,phase,outcome,total_ms\n")
+        f.write(f"{timestamp},{phase},{outcome},{total_ms}\n")
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
@@ -53,6 +64,7 @@ while running:
         state = "too_early"
 
     now = pygame.time.get_ticks()
+    phase = "warmup" if baseline is None else "game"
     if state == "waiting" and now >= wait_until:
         target = pygame.Rect(random.randint(0, 750), random.randint(0, 550), 50, 50)
         while target.colliderect(player):
@@ -64,6 +76,7 @@ while running:
     if state == "active" and player.colliderect(target):
         total_ms = now - target_time
         print(f"Reached the target in {total_ms} ms")
+        save_attempt(phase, "success", total_ms)
         state = "done"
         if baseline is None:
             warmup_times.append(total_ms)
@@ -77,6 +90,7 @@ while running:
 
     if state == "active" and now - target_time > 10000:
         state = "timeout"
+        save_attempt(phase, "timeout", now - target_time)
 
     screen.fill((255, 255, 255))
     if state == "active":
