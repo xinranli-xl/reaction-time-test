@@ -4,6 +4,7 @@ import statistics
 import os
 from datetime import datetime
 
+
 def save_attempt(phase, outcome, total_ms):
     filename = "game_results.csv"
     file_exists = os.path.exists(filename)
@@ -13,8 +14,10 @@ def save_attempt(phase, outcome, total_ms):
             f.write("timestamp,phase,outcome,total_ms\n")
         f.write(f"{timestamp},{phase},{outcome},{total_ms}\n")
 
+
 def seconds_text(ms):
     return f"{round(ms / 1000, 1)} seconds"
+
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
@@ -128,20 +131,28 @@ while running:
         hint = small_font.render("Wait for the target to appear. Don't move yet.", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
     if state == "done":
-        text = font.render(seconds_text(total_ms), True, (46, 125, 50))
-        screen.blit(text, text.get_rect(center=(400, 80)))
-        hint = small_font.render("Press SPACE to continue", True, (85, 85, 85))
-        screen.blit(hint, hint.get_rect(center=(400, 130)))
+        headline = "Nice! " + seconds_text(total_ms)
+        headline_color = (46, 125, 50)
+        msg = ""
+        msg_color = (85, 85, 85)
         if baseline is not None:
             diff = total_ms - baseline
-            if diff <= 0:
+            if abs(diff) < 50:
+                msg = "About the same as your baseline"
+                msg_color = (46, 125, 50)
+            elif diff < 0:
                 msg = f"{seconds_text(abs(diff))} faster than your baseline"
                 msg_color = (46, 125, 50)
             else:
-                msg = f"{seconds_text(diff)} slower than your baseline"
-                msg_color = (85, 85, 85)
-            compare = small_font.render(msg, True, msg_color)
-            screen.blit(compare, compare.get_rect(center=(400, 170)))
+                headline = "Done! " + seconds_text(total_ms)
+                headline_color = (17, 17, 17)
+                msg = f"{seconds_text(diff)} slower than your baseline. Keep going!"
+        text = font.render(headline, True, headline_color)
+        screen.blit(text, text.get_rect(center=(400, 80)))
+        compare = small_font.render(msg, True, msg_color)
+        screen.blit(compare, compare.get_rect(center=(400, 130)))
+        hint = small_font.render("Press SPACE to continue", True, (85, 85, 85))
+        screen.blit(hint, hint.get_rect(center=(400, 170)))
     if state == "timeout":
         text = font.render("Time's up. Try again.", True, (180, 69, 9))
         screen.blit(text, text.get_rect(center=(400, 80)))
