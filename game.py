@@ -35,8 +35,7 @@ target_time = 0
 total_ms = 0
 warmup_times = []
 baseline = None
-game_times = []
-game_timeouts = 0
+round_results = []
 
 running = True
 while running:
@@ -91,15 +90,17 @@ while running:
                 baseline = statistics.median(warmup_times)
                 state = "baseline"
         else:
-            game_times.append(total_ms)
-            if len(game_times) == 5:
+            round_results.append(total_ms)
+            if len(round_results) == 5:
                 state = "summary"
 
     if state == "active" and now - target_time > 10000:
         state = "timeout"
         save_attempt(phase, "timeout", now - target_time)
         if baseline is not None:
-            game_timeouts += 1
+            round_results.append(None)
+            if len(round_results) == 5:
+                state = "summary"
 
     screen.fill((255, 255, 255))
     if state == "active":
@@ -166,22 +167,39 @@ while running:
     if state == "baseline":
         text = font.render(f"Baseline: {seconds_text(baseline)}", True, (17, 17, 17))
         screen.blit(text, text.get_rect(center=(400, 80)))
-        hint = small_font.render("Warm-up done. Press SPACE to start.", True, (85, 85, 85))
-        screen.blit(hint, hint.get_rect(center=(400, 130)))
+        explain = [
+            "This is the middle value of your 3 warm-up times.",
+            "Each round, we compare you with your own baseline.",
+        ]
+        y = 150
+        for line in explain:
+            line_img = small_font.render(line, True, (85, 85, 85))
+            screen.blit(line_img, line_img.get_rect(center=(400, y)))
+            y += 40
+        hint = small_font.render("Press SPACE to begin", True, (17, 17, 17))
+        screen.blit(hint, hint.get_rect(center=(400, 450)))
+        
     if state == "summary":
-        text = font.render(f"Median: {seconds_text(statistics.median(game_times))}", True, (17, 17, 17))
+        successes = []
+        for result in round_results:
+            if result is not None:
+                successes.append(result)
+        if len(successes) > 0:
+            median_text = seconds_text(statistics.median(successes))
+        else:
+            median_text = "--"
+        text = font.render(f"Median time: {median_text}", True, (17, 17, 17))
         screen.blit(text, text.get_rect(center=(400, 80)))
-        hint = small_font.render(f"Your baseline: {seconds_text(baseline)}. Close the window to finish.", True, (85, 85, 85))
-        screen.blit(hint, hint.get_rect(center=(400, 130)))
-        rate = round(5 / (5 + game_timeouts) * 100)
-        rate_text = small_font.render(f"Success rate: {rate}%", True, (85, 85, 85))
-        screen.blit(rate_text, rate_text.get_rect(center=(400, 170)))
+        rate_text = small_font.render(f"Success rate: {len(successes)} of 5 rounds", True, (17, 17, 17))
+        screen.blit(rate_text, rate_text.get_rect(center=(400, 130)))
+        hint = small_font.render(f"Your baseline was {seconds_text(baseline)}.", True, (85, 85, 85))
+        screen.blit(hint, hint.get_rect(center=(400, 170)))
 
     if state in ("waiting", "active"):
         if baseline is None:
             label_text = f"Warm-up {len(warmup_times) + 1}/3"
         else:
-            label_text = f"Round {len(game_times) + 1}/5"
+            label_text = f"Round {len(round_results) + 1}/5"
         label = small_font.render(label_text, True, (85, 85, 85))
         screen.blit(label, (20, 20))
 
