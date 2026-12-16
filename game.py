@@ -23,7 +23,7 @@ small_font = pygame.font.Font(None, 32)
 player = pygame.Rect(375, 275, 50, 50)
 speed = 5
 target = None
-state = "waiting"
+state = "start"
 wait_until = pygame.time.get_ticks() + random.randint(2000, 5000)
 target_time = 0
 total_ms = 0
@@ -37,7 +37,7 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and state in ("done", "timeout", "too_early", "baseline"):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and state in ("done", "timeout", "too_early", "baseline", "start"):
             state = "waiting"
             wait_until = pygame.time.get_ticks() + random.randint(2000, 5000)
             player.center = (400, 300)
@@ -99,8 +99,24 @@ while running:
     screen.fill((255, 255, 255))
     if state == "active":
         pygame.draw.rect(screen, (0, 102, 204), target)
-    pygame.draw.rect(screen, (17, 17, 17), player)
+    if state not in ("start", "baseline", "summary"):
+        pygame.draw.rect(screen, (17, 17, 17), player)
 
+    if state == "start":
+        title = font.render("Reach the Target", True, (17, 17, 17))
+        screen.blit(title, title.get_rect(center=(400, 150)))
+        lines = [
+            "Move the square to the target with the arrow keys.",
+            "Wait for the target to appear. Don't move early.",
+            "You have 10 seconds per round.",
+        ]
+        y = 250
+        for line in lines:
+            line_img = small_font.render(line, True, (85, 85, 85))
+            screen.blit(line_img, line_img.get_rect(center=(400, y)))
+            y += 40
+        hint = small_font.render("Press SPACE to start", True, (17, 17, 17))
+        screen.blit(hint, hint.get_rect(center=(400, 450)))
     if state == "waiting":
         text = font.render("Get ready...", True, (85, 85, 85))
         screen.blit(text, text.get_rect(center=(400, 80)))
