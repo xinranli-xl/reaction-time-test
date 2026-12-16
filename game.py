@@ -30,6 +30,7 @@ total_ms = 0
 warmup_times = []
 baseline = None
 game_times = []
+game_timeouts = 0
 
 running = True
 while running:
@@ -91,6 +92,9 @@ while running:
     if state == "active" and now - target_time > 10000:
         state = "timeout"
         save_attempt(phase, "timeout", now - target_time)
+        if baseline is not None:
+            game_timeouts += 1
+
 
     screen.fill((255, 255, 255))
     if state == "active":
@@ -135,6 +139,9 @@ while running:
         screen.blit(text, text.get_rect(center=(400, 80)))
         hint = small_font.render(f"Your baseline: {baseline} ms. Close the window to finish.", True, (85, 85, 85))
         screen.blit(hint, hint.get_rect(center=(400, 130)))
+        rate = round(5 / (5 + game_timeouts) * 100)
+        rate_text = small_font.render(f"Success rate: {rate}%", True, (85, 85, 85))
+        screen.blit(rate_text, rate_text.get_rect(center=(400, 170)))
 
     if state in ("waiting", "active"):
         if baseline is None:
