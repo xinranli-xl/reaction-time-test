@@ -2,3 +2,5 @@ __pycache__/
 .DS_Store
 results.csv
 game_results.csv
+practice/results_v2.csv
+practice/game_results_v2.csv
