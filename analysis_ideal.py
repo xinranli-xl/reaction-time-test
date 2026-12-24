@@ -27,3 +27,6 @@ ok["eff_L"] = ok["ideal_L_ms"] / ok["movement_ms"]
 cols = ["phase", "trial", "target_dx", "target_dy", "movement_ms",
         "ideal_diag_ms", "ideal_L_ms", "eff_diag", "eff_L"]
 print(ok[cols].round(2).to_string(index=False))
+
+print(ok.groupby("session_id")[["reaction_ms", "movement_ms", "total_ms"]].median().round(0))
+print(ok.groupby("session_id")["eff_L"].median().round(2))
