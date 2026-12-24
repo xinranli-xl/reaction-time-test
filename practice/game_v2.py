@@ -13,10 +13,10 @@ FPS = 60
 PLAYER_SIZE = 50
 TARGET_SIZE = 50
 SPEED = 5                        
-WAIT_MIN_MS = 2000               
-WAIT_MAX_MS = 5000               
+WAIT_MIN_MS = 2000              
+WAIT_MAX_MS = 5000              
 TIMEOUT_MS = 10000               
-WARMUP_ROUNDS = 3                
+WARMUP_ROUNDS = 3               
 GAME_ROUNDS = 5                  
 SAME_AS_BASELINE_MS = 50         
 
@@ -26,13 +26,12 @@ GRAY = (85, 85, 85)
 GREEN = (46, 125, 50)
 ORANGE = (180, 69, 9)
 BLUE = (0, 102, 204)
-
 COLORS = {"dark": DARK, "gray": GRAY, "green": GREEN, "orange": ORANGE}
 
-
-CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "game_results_v2.csv")
+CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "game_results_v3.csv")
 CSV_HEADER = ["session_id", "timestamp", "phase", "trial", "outcome",
-              "reaction_ms", "movement_ms", "total_ms", "distance_px"]
+              "reaction_ms", "movement_ms", "total_ms", "distance_px",
+              "target_dx", "target_dy"]
 
 START = "start"            
 WAITING = "waiting"        
@@ -67,7 +66,7 @@ def place_target(player):
                              TARGET_SIZE, TARGET_SIZE)
         if not target.colliderect(player):
             return target
-        
+
 def distance_px(a, b):
     return round(math.hypot(a.centerx - b.centerx, a.centery - b.centery))
 
@@ -91,14 +90,15 @@ def trial_number(s):
     return len(s["round_results"]) + 1
 
 def save_attempt(session_id, phase, trial, outcome,
-                 reaction_ms=None, movement_ms=None, total_ms=None, distance=None):
+                 reaction_ms=None, movement_ms=None, total_ms=None, distance=None,
+                 target_dx=None, target_dy=None):
     is_new_file = not os.path.exists(CSV_PATH)
     with open(CSV_PATH, "a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         if is_new_file:
             writer.writerow(CSV_HEADER)
         row = [session_id, time.strftime("%Y-%m-%d %H:%M:%S"), phase, trial, outcome,
-               reaction_ms, movement_ms, total_ms, distance]
+               reaction_ms, movement_ms, total_ms, distance, target_dx, target_dy]
         writer.writerow(["" if v is None else v for v in row])
 
 def seconds_text(lang, ms):
@@ -185,7 +185,6 @@ def describe_screen(state, s, lang):
         return items
     return []
 
-
 def draw_items(screen, items, fonts):
     for text, size, color_name, y in items:
         if text == "":
@@ -212,16 +211,18 @@ def main():
     clock = pygame.time.Clock()
     fonts = {"big": get_font(46), "small": get_font(28)}
 
-    lang = "zh"
-    s = new_session()                  
+    lang = "en"
+    s = new_session()                 
     state = START
     player = pygame.Rect(0, 0, PLAYER_SIZE, PLAYER_SIZE)
     player.center = (WIDTH // 2, HEIGHT // 2)
     target = None
     wait_until = 0                     
-    target_time = None               
+    target_time = None                 
     first_move_time = None             
     spawn_distance = 0                 
+    spawn_dx = 0                       
+    spawn_dy = 0                       
 
     running = True
     while running:
@@ -241,7 +242,7 @@ def main():
                     s = new_session()                      
                 state = WAITING
                 wait_until = pygame.time.get_ticks() + random.randint(WAIT_MIN_MS, WAIT_MAX_MS)
-                player.center = (WIDTH // 2, HEIGHT // 2)  # 方块回到中间
+                player.center = (WIDTH // 2, HEIGHT // 2)  
 
         dx, dy = read_direction(pygame.key.get_pressed())
         move_player(player, dx, dy)
@@ -256,7 +257,9 @@ def main():
         if state == WAITING and now >= wait_until:         
             target = place_target(player)
             spawn_distance = distance_px(player, target)
-            target_time = None            
+            spawn_dx = target.centerx - player.centerx
+            spawn_dy = target.centery - player.centery
+            target_time = None           
             first_move_time = None
             state = ACTIVE
 
@@ -272,12 +275,13 @@ def main():
                 movement_ms = now - first_move_time           
                 print(f"Reached the target in {total_ms} ms "
                       f"(reaction {reaction_ms}, movement {movement_ms})")
-                phase, trial = phase_of(s), trial_number(s)  
+                phase, trial = phase_of(s), trial_number(s)   
                 save_attempt(s["id"], phase, trial, "success",
-                             reaction_ms, movement_ms, total_ms, spawn_distance)
+                             reaction_ms, movement_ms, total_ms, spawn_distance,
+                             spawn_dx, spawn_dy)
                 s["last_total"] = total_ms
                 state = DONE
-                if s["baseline"] is None:                 
+                if s["baseline"] is None:                  
                     s["warmup_times"].append(total_ms)
                     if len(s["warmup_times"]) == WARMUP_ROUNDS:
                         s["baseline"] = statistics.median(s["warmup_times"])
@@ -289,13 +293,14 @@ def main():
                     if len(s["round_results"]) == GAME_ROUNDS:
                         state = SUMMARY
 
-            elif now - target_time > TIMEOUT_MS:          
+            elif now - target_time > TIMEOUT_MS:           
                 phase, trial = phase_of(s), trial_number(s)
                 reaction_ms = None
                 if first_move_time is not None:
                     reaction_ms = first_move_time - target_time
                 save_attempt(s["id"], phase, trial, "timeout",
-                             reaction_ms, None, now - target_time, spawn_distance)
+                             reaction_ms, None, now - target_time, spawn_distance,
+                             spawn_dx, spawn_dy)
                 state = TIMEOUT
                 if s["baseline"] is not None:              
                     s["round_results"].append(None)
