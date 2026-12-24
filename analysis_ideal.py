@@ -5,7 +5,7 @@ SPEED = 5
 FRAME_MS = 1000 / 60   
 OVERLAP = 50           
 
-df = pd.read_csv("practice/game_results_v3.csv")
+df = pd.read_csv("practice/game_results_v4.csv")
 ok = df[df["outcome"] == "success"].copy()
 
 ok["check"] = (ok["target_dx"] ** 2 + ok["target_dy"] ** 2) ** 0.5 - ok["distance_px"]
