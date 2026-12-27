@@ -80,6 +80,12 @@ TEXTS = {
         "a_sum_eff": "路线效率中位数：{pct}%",
         "a_sum_react": "反应时间中位数：{r} 毫秒",
         "a_sum_bands_label": "各次的距离档（1 近 · 2 中 · 3 远）",
+        "a_start_method": "可以先横着再竖着走，也可以用别的方法。",
+        "a_hint": "把黑色方块移到蓝色目标上",
+        "a_nostart_title": "没关系，我们再来一次",
+        "a_nostart_1": "用方向键移动黑色方块，",
+        "a_nostart_2": "碰到蓝色目标就算完成。",
+        "a_nostart_3": "这一次不计入成绩，也不会改变距离。",
     },
     "en": {
         "idle_title": "Reaction Time Test",
@@ -160,6 +166,12 @@ TEXTS = {
         "a_sum_eff": "Median path efficiency: {pct}%",
         "a_sum_react": "Median reaction time: {r} ms",
         "a_sum_bands_label": "Distance level per trial (1 near · 2 medium · 3 far)",
+        "a_start_method": "Go sideways then up or down, or any way you like.",
+        "a_hint": "Move the black square to the blue target",
+        "a_nostart_title": "No problem, let's try again",
+        "a_nostart_1": "Use the arrow keys to move the black square",
+        "a_nostart_2": "until it touches the blue target.",
+        "a_nostart_3": "This one doesn't count or change the distance.",
     },
 }
 
