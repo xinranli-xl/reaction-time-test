@@ -60,6 +60,26 @@ TEXTS = {
         "g_hud_round": "第 {i}/{n} 轮",
         "g_hud_esc": "Esc：退出",
         "g_seconds": "{s} 秒",
+
+        "a_title": "抓住目标（自适应版）",
+        "a_start_4": "先热身 {n} 次，之后目标的远近会随你的表现调整。",
+        "a_band_0": "近",
+        "a_band_1": "中",
+        "a_band_2": "远",
+        "a_hud_trial": "第 {i}/{n} 次 · 距离：{band}",
+        "a_warm_done": "热身 {i}/{n} 完成",
+        "a_ready_title": "热身结束",
+        "a_ready_1": "接下来，目标的距离会随你的表现调整。",
+        "a_ready_2": "少绕路、少停顿，路线效率就高。",
+        "a_done_eff": "路线效率 {pct}%",
+        "a_next_up": "下一次：目标会远一点",
+        "a_next_down": "下一次：目标会近一点，让节奏更舒服",
+        "a_next_hold": "下一次：保持当前距离",
+        "a_sum_title": "本局结果",
+        "a_sum_clean": "顺畅的试次：{k} / {n}",
+        "a_sum_eff": "路线效率中位数：{pct}%",
+        "a_sum_react": "反应时间中位数：{r} 毫秒",
+        "a_sum_bands_label": "各次的距离档（1 近 · 2 中 · 3 远）",
     },
     "en": {
         "idle_title": "Reaction Time Test",
@@ -120,6 +140,26 @@ TEXTS = {
         "g_hud_round": "Round {i}/{n}",
         "g_hud_esc": "Esc: Quit",
         "g_seconds": "{s} seconds",
+
+        "a_title": "Reach the Target (Adaptive)",
+        "a_start_4": "After {n} warm-ups, target distance adapts to you.",
+        "a_band_0": "Near",
+        "a_band_1": "Medium",
+        "a_band_2": "Far",
+        "a_hud_trial": "Trial {i}/{n} · Distance: {band}",
+        "a_warm_done": "Warm-up {i}/{n} done",
+        "a_ready_title": "Warm-up complete",
+        "a_ready_1": "From now on, target distance adapts to you.",
+        "a_ready_2": "Fewer detours and pauses = higher efficiency.",
+        "a_done_eff": "Path efficiency {pct}%",
+        "a_next_up": "Next: the target will be a bit farther",
+        "a_next_down": "Next: slightly closer, for a comfortable pace",
+        "a_next_hold": "Next: same distance",
+        "a_sum_title": "Session results",
+        "a_sum_clean": "Smooth trials: {k} of {n}",
+        "a_sum_eff": "Median path efficiency: {pct}%",
+        "a_sum_react": "Median reaction time: {r} ms",
+        "a_sum_bands_label": "Distance level per trial (1 near · 2 medium · 3 far)",
     },
 }
 
@@ -129,7 +169,6 @@ def tr(lang, key, **values):
 def next_lang(lang):
     i = LANGS.index(lang)
     return LANGS[(i + 1) % len(LANGS)]
-
 
 if __name__ == "__main__":
     base_keys = set(TEXTS[LANGS[0]])
